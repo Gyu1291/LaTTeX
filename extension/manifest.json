@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "LaTTeX for Overleaf",
+  "version": "0.2.1",
+  "minimum_chrome_version": "116",
+  "description": "Ask Codex about your Overleaf manuscript, compare suggested edits, and apply the changes you approve.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAo6lEJS76ZP0yvNYZ5n9nCJmMLK1CWE+YD+vckegTF86vvb0TTUVpSFdZIo9NIoGfMGTl8IaC2XTV+euZYgNMsLSgWSKqLsjFPFBZpFoTE15WbXOyD4DZqZ0OJTPIqHMP85qLEhzIZLP68iQ2OcU2CQtyjTc2iLgKzO366fCxlkbhBhWsrchL+5zNJEzMXuzMhoYWTVpgG6HoQ9K2gCWL5AoiE3+lJDkStIhiwon9lzCmHmEodKCs89JXz7dokXa9bDPg7q2hB+f30puwuFa6iWJ5pUIfEVwI6lEPF1mLhoSyFzjZ2RrZuS8D/lfRf9mLSLv20G5f5G5GfJg0vzgkgQIDAQAB",
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "permissions": [
+    "sidePanel",
+    "scripting",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "https://www.overleaf.com/*",
+    "https://overleaf.com/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_title": "Open LaTTeX"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.overleaf.com/project/*",
+        "https://overleaf.com/project/*"
+      ],
+      "js": [
+        "editor.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ]
+}

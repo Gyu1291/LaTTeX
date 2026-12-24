@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "answer": { "type": "string" },
+    "replacement": { "type": ["string", "null"] }
+  },
+  "required": ["answer", "replacement"],
+  "additionalProperties": false
+}

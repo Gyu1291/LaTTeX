@@ -1,0 +1,13 @@
+{
+  "name": "@lattex/codex",
+  "version": "0.2.1",
+  "type": "module",
+  "exports": {
+    "types": "./index.d.ts",
+    "default": "./index.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}

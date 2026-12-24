@@ -1,0 +1,191 @@
+:root {
+  color-scheme: light dark;
+  --ink: #22272d;
+  --text: #444b54;
+  --muted: #6b727b;
+  --line: #e5e7ea;
+  --soft: #f4f5f6;
+  --paper: #fff;
+  --accent: #248543;
+  --active: #247e41;
+  --inactive: #e7e9ec;
+  --warn: #9a541c;
+  --del: #fee7e6;
+  --ins: #daf4df;
+  --shadow: 0 2px 8px #1d28350a, 0 1px 2px #1d283505;
+  font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #eef1f5;
+    --text: #d8dde4;
+    --muted: #a4aebd;
+    --line: #39424f;
+    --soft: #28303c;
+    --paper: #1c222c;
+    --active: #7cd597;
+    --inactive: #3b4452;
+    --warn: #ffbe89;
+    --del: #5c353e;
+    --ins: #244e39;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box }
+[hidden], .sprites { display: none !important }
+body {
+  display: flex;
+  flex-direction: column;
+  block-size: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  letter-spacing: -.015em;
+}
+button, textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  background: none;
+  border: 0;
+}
+button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  color: var(--text);
+}
+button:disabled { cursor: default; opacity: .45 }
+button:not(:disabled):hover { background: var(--soft); color: var(--ink) }
+button:focus-visible, pre:focus-visible { outline: 2px solid var(--active); outline-offset: 1px }
+svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+header, .row, #progress { display: flex; align-items: center; gap: 7px }
+header { padding: 12px 13px 12px 18px }
+header strong { font-size: 17px; font-weight: 600; letter-spacing: -.04em }
+#reset { padding: 7px }
+#status {
+  margin-left: auto;
+  padding: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 450;
+}
+#status svg { width: 13px; height: 13px; margin-left: -4px }
+#status[aria-expanded=true] svg { transform: rotate(180deg) }
+i { height: 6px; width: 6px; background: currentColor; border-radius: 50% }
+#status.ready i { background: var(--active) }
+#status.failed, #notice { color: var(--warn) }
+#setup { padding: 12px 20px 18px; font-size: 13px; max-height: 52vh; overflow: auto; border-bottom: 1px solid var(--line) }
+#setup:not([hidden]) ~ main #intro { display: none }
+#setup p { color: var(--text); margin: 6px 0 }
+pre { white-space: pre-wrap; word-break: normal; font: 13px/1.75 ui-monospace, "SFMono-Regular", Consolas, monospace }
+#setup pre { font-size: 12px; padding: 10px; background: var(--soft); border-radius: 10px }
+main { flex: 1; min-height: 0; overflow: auto; padding: 18px 20px; scrollbar-width: thin }
+main:has(#intro:not([hidden])) { display: flex; flex-direction: column }
+#intro { width: min(100%, 250px); margin: auto; padding: 14px 0 }
+h1 { margin: 0 0 18px; text-align: center; font-size: 21px; font-weight: 560; letter-spacing: -.042em }
+.examples { display: grid; gap: 2px }
+.examples button { padding: 11px 14px; gap: 12px; text-align: left; justify-content: start; font-size: 14px }
+.examples svg { color: var(--muted) }
+.examples svg:last-child { margin-left: auto; width: 14px; opacity: 0 }
+.examples button:is(:hover,:focus-visible) svg:last-child { opacity: 1 }
+
+/* Keep the source scope visible before every request. */
+footer { padding: 8px 14px 12px }
+form {
+  border: 1px solid var(--line);
+  border-radius: 21px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+form:focus-within { border-color: color-mix(in srgb, var(--muted) 45%, var(--line)) }
+.context { margin: 13px 16px 0; font-size: 12px; color: var(--muted) }
+.context svg, .actions svg { width: 14px; height: 14px }
+#filename { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; color: var(--text) }
+#scope { flex-shrink: 0; max-width: 75% }
+#scope:not(:empty)::before { content: "·"; margin-right: 7px }
+textarea {
+  display: block;
+  width: 100%;
+  resize: none;
+  line-height: 1.6;
+  padding: 10px 16px 0;
+  outline: none;
+  max-height: 25vh;
+  scrollbar-width: thin;
+}
+@supports (field-sizing: content) { textarea { field-sizing: content; min-height: 55px } }
+textarea::placeholder { color: var(--muted) }
+.bottom { padding: 10px 10px 10px 12px; justify-content: space-between }
+#modes { display: inline-flex; gap: 1px }
+#modes button { color: var(--muted); padding: 5px 11px; font-size: 13px; border-radius: 20px }
+#modes button[aria-pressed=true] { color: var(--ink); background: var(--soft); font-weight: 550 }
+.primary, #send { background: var(--accent); color: white; border-radius: 20px }
+.primary:not(:disabled):hover, #send:not(:disabled):hover { background: #1c7037; color: white }
+#send { height: 32px; width: 32px; padding: 0 }
+#send:disabled { opacity: 1; background: var(--inactive); color: var(--muted) }
+#send svg { stroke-width: 2.2; width: 18px; height: 18px }
+.secondary { font-size: 13px; background: var(--soft); border-radius: 20px; padding: 6px 12px }
+small { font-size: 12px; color: var(--muted) }
+#privacy { display: block; text-align: center; margin-top: 9px; font-size: 11px }
+#notice { padding: 2px 6px 10px; font-size: 13px }
+#notice.success { color: var(--active) }
+
+.question, .answer { white-space: pre-wrap; margin-bottom: 22px; line-height: 1.75; word-break: normal }
+.question { width: fit-content; margin-left: auto; max-width: 88%; background: var(--soft); padding: 10px 15px; border-radius: 18px }
+.question small { display: block; margin-bottom: 3px }
+.answer b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+#progress { color: var(--muted); font-size: 13px; padding: 6px 0 }
+#progress i { animation: pulse 1s infinite alternate }
+@keyframes pulse { to { opacity: .2 } }
+@media (prefers-reduced-motion:reduce) { #progress i { animation: none } }
+#variants { display: flex; gap: 16px; margin: 10px 0 0; border-bottom: 1px solid var(--line) }
+#variants button {
+  padding: 7px 1px;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  margin-bottom: -1px;
+}
+#variants button:hover { color: var(--ink); background: transparent }
+#variants button[aria-pressed=true] { color: var(--ink); border-color: var(--active); font-weight: 550 }
+#diff { text-wrap: pretty; margin: 14px 0; padding: 3px 0; overflow-wrap: anywhere }
+del, ins { padding: 1px 2px; border-radius: 3px }
+del { background: var(--del) }
+ins { background: var(--ins); text-decoration: none }
+del + ins, ins + del { margin-left: .28em }
+.actions { padding: 12px 3px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px }
+#target { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: auto }
+.actions button { flex-shrink: 0; font-size: 13px; padding: 7px 15px }
+#discard { border-radius: 20px }
+@media (max-height: 520px) {
+  header { padding-block: 6px }
+  main { padding-block: 6px }
+  #intro { padding: 0 }
+  #prompt { height: 40px }
+  #privacy { margin-top: 5px }
+}
+@media (max-width: 315px) {
+  header { padding-inline: 10px; gap: 4px }
+  main, footer { padding-inline: 10px }
+  .examples button { padding-inline: 10px }
+  #status { font-size: 11px; gap: 4px }
+}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LaTTeX</title>
+  <link rel="stylesheet" href="panel.css">
+  <script type="module" src="panel.js"></script>
+</head>
+<body>
+  <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="file" viewBox="0 0 24 24"><path d="M6 2h8l5 5v13q0 2-2 2H6q-2 0-2-2V4q0-2 2-2zM14 2v6h5M8 12h7m-7 4h5"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="m4 16 13-13a1.4 1.4 0 0 1 2 0l2 2a1.4 1.4 0 0 1 0 2L8 20l-5 1zM15 5l4 4"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v10q0 2-2 2H9l-6 4V6q0-2 2-2M8 9h8m-8 4h4"/></symbol>
+  </svg>
+  <header>
+    <img width="28" height="28" src="icon128.png" alt=""><strong>LaTTeX</strong>
+    <button id="status" aria-controls="setup" aria-expanded="false" title="Connection status and setup">
+      <i></i><span>Checking…</span><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>
+    </button>
+    <button id="reset" title="New chat" aria-label="New chat">
+      <svg viewBox="0 0 24 24"><path d="M12 5H5q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-7M10 14l1-4 8-8 3 3-8 8z"/></svg>
+    </button>
+  </header>
+  <section id="setup" hidden>
+    <b>Connect Codex</b>
+    <p>Run these commands in the LaTTeX folder. Sign in with ChatGPT to use your plan.</p>
+    <pre>npm i -g @openai/codex@latest
+codex login
+node host/setup.mjs</pre>
+    <button id="retry" class="secondary">Check connection</button>
+  </section>
+  <main id="feed">
+    <section id="intro">
+      <h1>How can I help?</h1>
+      <div class="examples">
+        <button data-mode="edit" data-prompt="Polish this passage for clarity and concision in an academic style. Preserve the meaning and LaTeX commands.">
+          <svg><use href="#pen"/></svg>Polish the writing<svg><use href="#arrow"/></svg>
+        </button>
+        <button data-mode="ask" data-prompt="Explain the equations and symbols step by step. Check that the notation is consistent.">
+          <svg viewBox="0 0 24 24"><path d="M19 7V4H5l8 8-8 8h14v-3"/></svg>Explain the math<svg><use href="#arrow"/></svg>
+        </button>
+        <button data-mode="ask" data-prompt="Review this passage as a peer reviewer. Flag gaps in the reasoning or unsupported claims and suggest improvements.">
+          <svg><use href="#chat"/></svg>Review the argument<svg><use href="#arrow"/></svg>
+        </button>
+      </div>
+    </section>
+    <div id="turns" aria-live="polite"></div>
+    <div id="progress" hidden role="status"><i></i> Codex is reading your draft…</div>
+    <section id="review" hidden aria-label="Suggested edits">
+      <div id="variants" role="group" aria-label="Review options">
+        <button data-view="diff" aria-pressed="true">Changes</button>
+        <button data-view="after" aria-pressed="false">Revised</button>
+        <button data-view="before" aria-pressed="false">Original</button>
+      </div>
+      <pre id="diff" tabindex="0"></pre>
+    </section>
+  </main>
+  <footer>
+    <div id="notice" hidden role="alert"></div>
+    <div class="row actions" id="review-actions" hidden>
+      <svg><use href="#file"/></svg><span id="target"></span>
+      <button id="discard">Discard</button>
+      <button id="apply" class="primary">Apply edits</button>
+    </div>
+    <form>
+      <div class="row context">
+        <svg><use href="#file"/></svg><span id="filename">Finding editor…</span>
+        <span id="scope"></span>
+      </div>
+      <textarea id="prompt" maxlength="2000" rows="2" placeholder="Ask about your draft" aria-label="Prompt for Codex"></textarea>
+      <div class="row bottom">
+        <div id="modes" role="group" aria-label="Mode">
+          <button type="button" data-mode="ask" aria-pressed="true">Ask</button>
+          <button type="button" data-mode="edit" aria-pressed="false">Edit</button>
+        </div>
+        <button id="send" type="submit" disabled title="Send (Ctrl+Enter or ⌘+Enter)" aria-label="Send">
+          <svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+        </button>
+        <button type="button" id="stop" hidden class="secondary">Stop</button>
+      </div>
+    </form>
+    <small id="privacy">Select text or open a file to get started.</small>
+  </footer>
+</body>
+</html>
