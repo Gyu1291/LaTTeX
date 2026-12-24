@@ -18,7 +18,7 @@ Select a passage in Overleaf to polish the writing, explain an equation, or chec
   <img src="docs/screenshots/review-dark.png" width="295" alt="LaTTeX in dark mode comparing a grammar correction with the original text before applying it">
 </p>
 
-*The screenshots show the extension panel in a Chromium test with sample text and a simulated Codex reply.*
+*The screenshots show the panel in a Chromium test with sample text, a sample model list, and a simulated Codex reply.*
 
 ## Installation
 
@@ -82,6 +82,16 @@ The interface is in English. You can write prompts in other languages. LaTTeX as
 
 **Limits and history.** Select one passage at a time. Ask accepts up to 80,000 characters and Edit accepts up to 16,000. **Stop** cancels the local request. Work already processed may count toward your plan. Follow-ups include up to four recent exchanges for the current editor, with each reply capped at 4,000 characters. The panel holds this history in memory. Click **New chat** to clear it.
 
+### Choose a model and reasoning effort
+
+Click **Model** beside the send arrow. Pick a model, choose **Reasoning effort**, and click **Done**. The button now shows your choice. Click it again to change the settings for the next **Ask** or **Edit** request.
+
+<img src="docs/screenshots/models.png" width="295" alt="LaTTeX model menu with GPT-5.5 and Extra high reasoning effort selected">
+
+- **Codex default** leaves both choices to the CLI. To set an effort, select a specific model first. **Default** uses that model’s usual effort.
+- LaTTeX reads the visible models and effort levels from your local Codex CLI when the panel connects. Switching models keeps your effort if supported and otherwise resets it to **Default**. Some models have a fixed effort. Access depends on your account.
+- Higher effort can take longer and use more of your Codex allowance. LaTTeX saves the model ID and effort in the extension’s local storage for this Chrome profile. **New chat** keeps these preferences. They do not change your terminal settings.
+
 ## Privacy and permissions
 
 LaTTeX sends your text and prompt to OpenAI through the local Codex CLI. Check your institution’s and coauthors’ policies before sharing unpublished work. Your plan limits and OpenAI’s data policies apply. The CLI handles authentication. Never paste passwords, API keys, or tokens into the panel.
@@ -93,6 +103,7 @@ The host passes prompts through standard input and runs Codex in an ephemeral, r
 ## Troubleshooting and removal
 
 - **Connect Codex** — Check `codex login status`, rerun `node host/setup.mjs`, then click **Check connection**. Rerun setup if your Node.js or Codex executable moves. Use the same OS account and default Codex profile for Chrome and the terminal.
+- **Missing models** — Run `npm install -g @openai/codex@latest` (use `npm.cmd` in Windows PowerShell if needed) and rerun `node host/setup.mjs` from the updated folder. Click the connection status and **Check connection** to refresh the list. If the CLI cannot list models, you can still use Codex defaults.
 - Verify the extension ID above. If your browser blocks unpacked extensions, contact your administrator. For Chromium, add `--chromium` to the setup and removal commands.
 - If the panel cannot find the editor, open **Code Editor** and refresh the project. The [Overleaf CodeMirror extension interface](https://github.com/overleaf/overleaf/blob/e039ad26c5bf5422eb57b89fc7e57c75055e631d/services/web/frontend/js/features/source-editor/extensions/third-party-extensions.ts) is experimental and may change. Visual Editor, self-hosted domains, and project-wide edits are outside this release’s scope.
 - The installer copies the native host to LaTTeX in your user data directory. Chrome registrations live in `~/.config/google-chrome/NativeMessagingHosts` on Linux, `~/Library/Application Support/Google/Chrome/NativeMessagingHosts` on macOS, and the current user’s Chrome NativeMessagingHosts registry key on Windows.
@@ -100,9 +111,13 @@ The host passes prompts through standard input and runs Codex in an ephemeral, r
 
 ### Upgrade
 
-From 0.2.0, replace the contents of your existing `extension` folder, click **Reload** in `chrome://extensions`, and refresh Overleaf. Your current Codex login and local host will continue to work.
+**Version 0.3.0 updates both the local host and the Chrome extension.** Keep your existing ChatGPT login.
 
-From 0.1.0, also run `node host/setup.mjs` in the new folder. The local host name changed in 0.2.0. You can remove the previous host by running `node host/setup.mjs --remove` from the 0.1.0 folder.
+1. Extract the new ZIP. In the folder containing `host/` and `extension/`, run `node host/setup.mjs` to update the installed host.
+2. Copy the contents of the new `extension/` into the folder Chrome already loads. On `chrome://extensions`, click **Reload** on the LaTTeX card. If you moved the extension, use **Load unpacked** and choose the new `extension/` folder.
+3. Refresh Overleaf and reopen LaTTeX. Click **Model** next to the send arrow.
+
+If upgrading from 0.1.0, you can remove the previous host by running `node host/setup.mjs --remove` from the 0.1.0 folder. The host name changed in 0.2.0.
 
 ## Development
 
@@ -119,7 +134,7 @@ npm run test:browser
 
 The browser test uses Linux Chromium, real CodeMirror, the native host, simulated Chrome extension APIs, and a mock Codex CLI. Set `CHROMIUM` to override the browser path. On Chromium installations that allow unpacked extensions, run `npm run test:browser -- --extension` to test the extension and service worker. Both tests use a local Overleaf fixture and synthetic text.
 
-The Linux setup has been checked with the real Codex CLI login status. Live model generation, a live Overleaf session, and installation on macOS and Windows remain unverified.
+The Linux setup has been checked with real Codex CLI login status and model discovery. Live model generation, a live Overleaf session, and installation on macOS and Windows remain unverified.
 
 ## License
 

@@ -29,6 +29,7 @@ async function handle(body) {
     const message = JSON.parse(body)
     let result
     if (message?.type === 'status') result = await client.status({ signal })
+    else if (message?.type === 'models') result = await client.models({ signal })
     else if (message?.type === 'request') result = await client.request(message.payload, { signal })
     else throw new CodexError('BAD_REQUEST')
     respond({ ok: true, result })

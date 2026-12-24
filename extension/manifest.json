@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LaTTeX for Overleaf",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "minimum_chrome_version": "116",
   "description": "Ask Codex about your Overleaf manuscript, compare suggested edits, and apply the changes you approve.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAo6lEJS76ZP0yvNYZ5n9nCJmMLK1CWE+YD+vckegTF86vvb0TTUVpSFdZIo9NIoGfMGTl8IaC2XTV+euZYgNMsLSgWSKqLsjFPFBZpFoTE15WbXOyD4DZqZ0OJTPIqHMP85qLEhzIZLP68iQ2OcU2CQtyjTc2iLgKzO366fCxlkbhBhWsrchL+5zNJEzMXuzMhoYWTVpgG6HoQ9K2gCWL5AoiE3+lJDkStIhiwon9lzCmHmEodKCs89JXz7dokXa9bDPg7q2hB+f30puwuFa6iWJ5pUIfEVwI6lEPF1mLhoSyFzjZ2RrZuS8D/lfRf9mLSLv20G5f5G5GfJg0vzgkgQIDAQAB",

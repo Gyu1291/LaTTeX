@@ -20,7 +20,37 @@ test('only ChatGPT login is accepted, including when an API key is in the enviro
   if (previous === undefined) delete process.env.TEST_LOGIN
   else process.env.TEST_LOGIN = previous
   await assert.rejects(api.request(edit), { code: 'LOGIN_REQUIRED' })
+  await assert.rejects(api.models(), { code: 'LOGIN_REQUIRED' })
   assert.deepEqual(await client.status(), { auth: 'chatgpt' })
+})
+
+test('catalog exposes only visible, valid models with supported effort levels', async () => {
+  assert.deepEqual(await client.models(), [
+    { id: 'gpt-5.5', name: 'GPT-5.5', efforts: ['low', 'medium', 'high', 'xhigh'], defaultEffort: 'medium' },
+    { id: 'test-mini', name: 'Example Mini', efforts: ['low', 'medium'], defaultEffort: 'medium' },
+    { id: 'test-fixed', name: 'Example Fixed', efforts: [], defaultEffort: null },
+  ])
+  const previous = process.env.TEST_CATALOG
+  process.env.TEST_CATALOG = 'broken'
+  const broken = createCodex(options)
+  if (previous === undefined) delete process.env.TEST_CATALOG
+  else process.env.TEST_CATALOG = previous
+  await assert.rejects(broken.models(), { code: 'MODELS_UNAVAILABLE' })
+  assert.equal((await broken.request({ ...edit, instruction: 'options' })).answer, 'default default')
+})
+
+test('model and effort overrides are optional, validated and passed as CLI arguments', async () => {
+  const run = async options => (await client.request({ ...edit, instruction: 'options', ...options })).answer
+  assert.equal(await run({}), 'default default')
+  assert.equal(await run({ model: 'test-mini' }), 'test-mini default')
+  assert.equal(await run({ model: 'gpt-5.5', reasoningEffort: 'xhigh' }), 'gpt-5.5 model_reasoning_effort="xhigh"')
+  assert.equal(await run({ model: 'test-mini', reasoningEffort: 'low', mode: 'ask' }), 'test-mini model_reasoning_effort="low"')
+  const missing = createCodex({ executable: resolve('test/missing') })
+  for (const invalid of [{ model: '--help' }, { model: 'a b' }, { model: ['gpt'] }, { model: 'a'.repeat(129) },
+    { reasoningEffort: 'high' }, { model: 'gpt-5.5', reasoningEffort: 'high" --flag' }]) {
+    await assert.rejects(missing.request({ ...edit, ...invalid }), { code: 'INVALID_MODEL' })
+  }
+  await assert.rejects(run({ model: 'test-mini', instruction: 'unsupported' }), { code: 'INVALID_MODEL' })
 })
 
 test('structured response never requests an edit in ask mode', async () => {

@@ -1,4 +1,5 @@
 import { compare } from './changes.js'
+import { selection, setModels } from './models.js'
 
 const $ = id => document.getElementById(id)
 const tabId = Number(new URLSearchParams(location.search).get('tab')) ||
@@ -10,6 +11,9 @@ const messages = {
   LOGIN_REQUIRED: 'Run codex login in a terminal and sign in with ChatGPT. LaTTeX does not support API key sign-in.',
   UPDATE_CLI: 'Update the Codex CLI to the latest version.',
   CLI_FAILED: 'The Codex request failed. Check your connection, CLI version, and subscription.',
+  INVALID_MODEL: 'Codex rejected this model or reasoning effort. Try another option or choose Codex default.',
+  OLD_HOST: 'To choose a model, run node host/setup.mjs from the updated LaTTeX folder, then click Check connection.',
+  MODELS_UNAVAILABLE: 'Using Codex defaults. To see models, update the Codex CLI and click Check connection.',
   BAD_REPLY: 'Couldn’t read the response. Try a shorter passage.',
   BAD_REQUEST: 'Check the text and prompt length, then try again.',
   TIMEOUT: 'Codex timed out. Try a shorter passage.',
@@ -79,11 +83,19 @@ async function connect() {
   $('retry').disabled = true
   status('checking')
   try {
-    await native({ type: 'status' })
+    let models = [], warning
+    try {
+      models = await native({ type: 'models' })
+    } catch (error) {
+      // Older native hosts reject the models message and ignore request options.
+      if (!['BAD_REQUEST', 'MODELS_UNAVAILABLE', 'TIMEOUT'].includes(error.message)) throw error
+      await native({ type: 'status' })
+      warning = error.message === 'BAD_REQUEST' ? messages.OLD_HOST : messages.MODELS_UNAVAILABLE
+    }
+    notice(setModels(models, warning))
     status('ready')
     setup(false)
-    notice()
-  } catch (error) { fail(error) }
+  } catch (error) { status('failed'); fail(error) }
   finally { $('retry').disabled = false }
 }
 
@@ -133,6 +145,8 @@ async function refresh() {
 function controls() {
   const locked = Boolean(operation || pending)
   $('prompt').disabled = locked
+  $('picker').disabled = locked || !connected
+  if ($('picker').disabled && $('preferences').matches(':popover-open')) $('preferences').hidePopover()
   $('send').disabled = locked || !connected || !context || !$('prompt').value.trim()
   $('send').hidden = Boolean(operation)
   $('stop').hidden = !operation
@@ -193,6 +207,7 @@ async function send(event) {
   event.preventDefault()
   if ($('send').disabled) return
   const expected = context
+  const preferences = selection()
   const instruction = $('prompt').value.trim()
   const controller = new AbortController()
   operation = controller
@@ -215,7 +230,7 @@ async function send(event) {
     question = turn('question', snapshot.name + ' · ' + label(snapshot), instruction)
     bottom()
     const { answer, replacement } = await native({
-      type: 'request', payload: { mode, source, instruction, history },
+      type: 'request', payload: { mode, source, instruction, history, ...preferences },
     }, controller.signal)
     if (controller.signal.aborted) throw Error('CANCELLED')
     $('prompt').value = ''

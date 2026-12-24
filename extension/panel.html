@@ -75,6 +75,20 @@ node host/setup.mjs</pre>
           <button type="button" data-mode="ask" aria-pressed="true">Ask</button>
           <button type="button" data-mode="edit" aria-pressed="false">Edit</button>
         </div>
+        <button type="button" id="picker" popovertarget="preferences" disabled title="Model and reasoning effort">
+          <span id="model-name">Model</span><span id="effort-name"></span>
+          <svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>
+        </button>
+        <section id="preferences" popover aria-label="Model and reasoning effort">
+          <div id="choices">
+            <label for="model">Model</label>
+            <select id="model" autofocus></select>
+            <label for="effort">Reasoning effort</label>
+            <select id="effort" aria-describedby="model-hint"></select>
+          </div>
+          <p id="model-hint"></p>
+          <button type="button" class="secondary" popovertarget="preferences" popovertargetaction="hide">Done</button>
+        </section>
         <button id="send" type="submit" disabled title="Send (Ctrl+Enter or ⌘+Enter)" aria-label="Send">
           <svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
         </button>
